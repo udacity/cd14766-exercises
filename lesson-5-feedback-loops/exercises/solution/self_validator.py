@@ -185,14 +185,14 @@ class SelfValidator:
     and intelligent retry mechanisms.
     """
     
-    def __init__(self, project_id: str, location: str = "us-central1"):
+    def __init__(self, project_id: str, location: str = "global"):
         """Initialize self-validator with Vertex AI integration."""
         self.client = genai.Client(
             vertexai=True,
             project=project_id,
             location=location
         )
-        self.model_name = "gemini-2.5-flash"
+        self.model_name = "gemini-3.8-flash"
         self.debug_mode = os.getenv("VALIDATION_DEBUG", "false").lower() == "true"
         
         # Validation thresholds by level

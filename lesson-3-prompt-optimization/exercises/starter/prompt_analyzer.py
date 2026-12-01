@@ -56,14 +56,14 @@ class PromptAnalyzer:
     Comprehensive prompt analysis and baseline performance measurement.
     """
     
-    def __init__(self, project_id: str, location: str = "us-central1"):
+    def __init__(self, project_id: str, location: str = "global"):
         """Initialize with Vertex AI client."""
         self.client = genai.Client(
             vertexai=True,
             project=project_id,
             location=location
         )
-        self.model_name = "gemini-2.5-flash"
+        self.model_name = os.getenv("MODEL_NAME", "gemini-3.8-flash")
         
     def analyze_prompt_quality(self, prompt: str, prompt_type: str = "general") -> PromptAnalysis:
         """

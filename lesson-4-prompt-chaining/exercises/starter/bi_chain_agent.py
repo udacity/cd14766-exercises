@@ -119,7 +119,7 @@ class BusinessIntelligenceChain(ConditionalChain):
     all lessons with advanced error recovery and monitoring.
     """
     
-    def __init__(self, project_id: str, location: str = "us-central1"):
+    def __init__(self, project_id: str, location: str = "global"):
         """Initialize BI chain with cross-lesson integration."""
         super().__init__(project_id, location)
         

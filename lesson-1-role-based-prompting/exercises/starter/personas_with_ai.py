@@ -21,7 +21,7 @@ import json
 import time
 from typing import Dict, List, Tuple
 from google import genai
-from google.genai.types import GenerateContentConfig
+from google.genai.types import GenerateContentConfig, ThinkingConfig
 
 
 # TODO 1: Design Business Analyst Persona
@@ -117,14 +117,14 @@ class PersonaAITester:
     This class demonstrates how to integrate personas with real AI.
     """
     
-    def __init__(self, project_id: str, location: str = "us-central1"):
+    def __init__(self, project_id: str, location: str = "global"):
         """Initialize Vertex AI client."""
         self.client = genai.Client(
             vertexai=True,
             project=project_id,
             location=location
         )
-        self.model_name = "gemini-2.5-flash"
+        self.model_name = "gemini-3.8-flash"
         
         self.personas = {
             "business_analyst": BUSINESS_ANALYST_PERSONA,
@@ -195,7 +195,7 @@ class PersonaAITester:
         # Step 3: Call Gemini API
         # Use: self.client.models.generate_content()
         # Model: self.model_name
-        # Config: GenerateContentConfig(temperature=0.7, max_output_tokens=800)
+        # Config: GenerateContentConfig(temperature=0.7, max_output_tokens=800, thinking_config=ThinkingConfig(thinking_level="low"))
         
         # Step 4: Analyze response and return results
         

@@ -24,7 +24,7 @@ from typing import Dict, List, Any, Optional, Tuple
 from dataclasses import dataclass, asdict
 from enum import Enum
 from google import genai
-from google.genai.types import GenerateContentConfig
+from google.genai.types import GenerateContentConfig, ThinkingConfig
 
 
 class ChainStepType(Enum):
@@ -121,14 +121,14 @@ class SequentialChain:
     and quality validation.
     """
     
-    def __init__(self, project_id: str, location: str = "us-central1"):
+    def __init__(self, project_id: str, location: str = "global"):
         """Initialize with Vertex AI client."""
         self.client = genai.Client(
             vertexai=True,
             project=project_id,
             location=location
         )
-        self.model_name = "gemini-2.5-flash"
+        self.model_name = "gemini-3.8-flash"
         self.debug_mode = os.getenv("CHAIN_DEBUG", "false").lower() == "true"
         
     def execute_chain(self, initial_prompt: str, steps: List[ChainStep]) -> ChainResult:
@@ -271,6 +271,7 @@ class SequentialChain:
         config = GenerateContentConfig(
             temperature=0.1 if attempt == 0 else 0.3,  # Increase creativity on retries
             max_output_tokens=2000,
+            thinking_config=ThinkingConfig(thinking_level="low"),
             top_p=0.9,
             top_k=40
         )

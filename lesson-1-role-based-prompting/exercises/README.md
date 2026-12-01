@@ -54,7 +54,7 @@ Complete the enhanced AI testing in `personas_with_ai.py`:
 
 #### TODO 4: Test Persona with Vertex AI
 Implement real AI testing functionality:
-- **Vertex AI integration** using Gemini 2.5 Flash
+- **Vertex AI integration** using Gemini 3.8 Flash
 - **Prompt combination** of persona + business scenario
 - **Quality analysis** of AI responses
 - **Performance metrics** tracking (time, tokens, quality scores)
@@ -117,9 +117,9 @@ Based on your expertise, provide your analysis...
 
 # Call Gemini API
 response = self.client.models.generate_content(
-    model="gemini-2.5-flash",
+    model="gemini-3.8-flash",
     contents=full_prompt,
-    config=GenerateContentConfig(temperature=0.7, max_output_tokens=800)
+    config=GenerateContentConfig(temperature=0.7, max_output_tokens=800, thinking_config=ThinkingConfig(thinking_level="low"))
 )
 ```
 

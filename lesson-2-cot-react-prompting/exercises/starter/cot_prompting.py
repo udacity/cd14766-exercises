@@ -19,7 +19,7 @@ import os
 import re
 from typing import Dict, List, Tuple, Any
 from google import genai
-from google.genai.types import GenerateContentConfig
+from google.genai.types import GenerateContentConfig, ThinkingConfig
 
 
 class ChainOfThoughtPrompting:
@@ -27,14 +27,14 @@ class ChainOfThoughtPrompting:
     Implements Chain-of-Thought prompting techniques for complex problem solving.
     """
     
-    def __init__(self, project_id: str, location: str = "us-central1"):
+    def __init__(self, project_id: str, location: str = "global"):
         """Initialize with Vertex AI Gemini client."""
         self.client = genai.Client(
             vertexai=True,
             project=project_id,
             location=location
         )
-        self.model_name = "gemini-2.5-flash"
+        self.model_name = "gemini-3.8-flash"
         
     def get_standard_prompt(self, problem: str) -> str:
         """
@@ -170,7 +170,8 @@ class ChainOfThoughtPrompting:
                 contents=standard_prompt,
                 config=GenerateContentConfig(
                     temperature=0.3,
-                    max_output_tokens=500
+                    max_output_tokens=500,
+                    thinking_config=ThinkingConfig(thinking_level="low"),
                 )
             )
             results["standard"] = {
@@ -186,7 +187,8 @@ class ChainOfThoughtPrompting:
                 contents=cot_prompt,
                 config=GenerateContentConfig(
                     temperature=0.3,
-                    max_output_tokens=1000
+                    max_output_tokens=1000,
+                    thinking_config=ThinkingConfig(thinking_level="low"),
                 )
             )
             results["cot"] = {

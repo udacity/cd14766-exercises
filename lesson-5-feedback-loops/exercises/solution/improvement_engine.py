@@ -258,7 +258,7 @@ class PerformanceAnalytics:
             "operation_count": self.operation_counters[operation_type],
             "system_load": execution_result.get("system_load", 0.0),
             "concurrent_operations": execution_result.get("concurrent_ops", 1),
-            "model_version": execution_result.get("model_version", "gemini-2.5-flash"),
+            "model_version": execution_result.get("model_version", "gemini-3.8-flash"),
             "optimization_applied": execution_result.get("optimization_applied", False),
             "lesson_integration": execution_result.get("lesson_integration", [])
         }

@@ -1,11 +1,11 @@
 """
-Lesson 3: Vertex AI Optimizer Integration - Student Template
+Lesson 3: Prompt Optimization with Vertex AI Gemini - Student Template
 
-This module demonstrates comprehensive integration with Vertex AI Prompt Optimizer
-to systematically improve prompt performance with measurable results.
+This module demonstrates using Vertex AI Gemini as an LLM optimizer to
+systematically improve prompt performance with measurable results.
 
 Learning Objectives:
-- Use Vertex AI Prompt Optimizer API
+- Use Vertex AI Gemini (generate_content) to optimize prompts
 - Apply systematic optimization techniques
 - Compare before/after performance with detailed analysis
 - Build production-ready optimization workflows
@@ -22,7 +22,7 @@ import json
 from typing import Dict, List, Any, Optional
 from dataclasses import dataclass, asdict
 from google import genai
-from google.genai.types import GenerateContentConfig
+from google.genai.types import GenerateContentConfig, ThinkingConfig
 
 # Import from prompt analyzer
 from prompt_analyzer import PromptAnalyzer, PromptAnalysis, PerformanceMetrics
@@ -59,14 +59,14 @@ class VertexPromptOptimizer:
     Comprehensive Vertex AI Prompt Optimizer integration with analysis.
     """
     
-    def __init__(self, project_id: str, location: str = "us-central1"):
+    def __init__(self, project_id: str, location: str = "global"):
         """Initialize with Vertex AI client and analyzer."""
         self.client = genai.Client(
             vertexai=True,
             project=project_id,
             location=location
         )
-        self.model_name = "gemini-2.5-flash"
+        self.model_name = os.getenv("MODEL_NAME", "gemini-3.8-flash")
         self.project_id = project_id
         self.location = location
         
@@ -88,9 +88,9 @@ class VertexPromptOptimizer:
         - Generate actionable recommendations
         
         API Integration:
-        - Use self.client.prompt_optimizer.optimize_prompt()
-        - Pass optimization_config with parameters
-        - Extract suggested_prompt and applicable_guidelines from response
+        - Build a meta-prompt and call self.client.models.generate_content()
+        - Ask Gemini to return JSON: optimized_prompt + applied_guidelines
+        - Parse the JSON response (handle empty/invalid output gracefully)
         
         Args:
             prompt: Original prompt to optimize
@@ -110,21 +110,26 @@ class VertexPromptOptimizer:
         # print(f"🔧 Optimizing prompt using Vertex AI Optimizer...")
         # start_time = time.time()
         
-        # Step 2: Call Vertex AI Prompt Optimizer
+        # Step 2: Use Gemini as the optimizer (build a meta-prompt, request JSON)
         # try:
-        #     optimization_response = self.client.prompt_optimizer.optimize_prompt(
-        #         prompt=prompt,
-        #         optimization_config={
-        #             "num_steps": num_steps,
-        #             "target_model": target_model,
-        #             "optimization_mode": optimization_type,
-        #             "evaluation_metrics": ["coherence", "fluency", "groundedness"]
-        #         }
+        #     meta_prompt = ("You are an expert prompt engineer. Rewrite the prompt "
+        #                    "and return JSON with keys optimized_prompt and "
+        #                    "applied_guidelines.\n\nOriginal prompt:\n" + prompt)
+        #     response = self.client.models.generate_content(
+        #         model=target_model,
+        #         contents=meta_prompt,
+        #         config=GenerateContentConfig(
+        #             temperature=0.3,
+        #             max_output_tokens=2048,
+        #             thinking_config=ThinkingConfig(thinking_level="low"),
+        #             response_mime_type="application/json",
+        #         ),
         #     )
         #     
         #     optimization_time = time.time() - start_time
-        #     optimized_prompt = optimization_response.suggested_prompt
-        #     applied_guidelines = [...]  # Extract guidelines
+        #     data = json.loads(response.text)  # parse defensively
+        #     optimized_prompt = data["optimized_prompt"]
+        #     applied_guidelines = data.get("applied_guidelines", [])
         
         # Step 3: Calculate improvements
         # original_length = len(prompt.split())

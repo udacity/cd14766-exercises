@@ -116,14 +116,18 @@ class PerformanceAnalytics:
     and optimization recommendations for production AI systems.
     """
     
-    def __init__(self, project_id: str, location: str = "us-central1"):
+    def __init__(self, project_id: str, location: str = "global"):
         """Initialize the performance analytics system."""
         self.project_id = project_id
         self.location = location
         
-        # Initialize Vertex AI
-        vertexai.init(project=project_id, location=location)
-        self.model = GenerativeModel("gemini-2.5-flash")
+        # Initialize the Vertex AI Gemini client
+        self.client = genai.Client(
+            vertexai=True,
+            project=project_id,
+            location=location
+        )
+        self.model_name = "gemini-3.8-flash"
         
         # Metrics storage (in production, use proper database)
         self.metrics_history: List[MetricsCollection] = []
