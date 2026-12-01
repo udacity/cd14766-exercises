@@ -104,7 +104,7 @@ class ConditionalChain(SequentialChain):
     adaptive prompt selection, and multi-path reasoning capabilities.
     """
     
-    def __init__(self, project_id: str, location: str = "us-central1"):
+    def __init__(self, project_id: str, location: str = "global"):
         """Initialize conditional chain with enhanced capabilities."""
         super().__init__(project_id, location)
         self.prompt_performance_history = {}

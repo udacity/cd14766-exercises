@@ -1,4 +1,6 @@
-# Core dependencies for Lesson 3: Prompt Optimization (Modern Gen AI SDK)
+# Core dependencies for Lesson 3: Prompt Optimization
+# Vertex AI Gemini via the unified google-genai client
+# (used by both prompt_analyzer.py and vertex_optimizer.py).
 google-genai>=1.0.0
 
 # Data handling and validation

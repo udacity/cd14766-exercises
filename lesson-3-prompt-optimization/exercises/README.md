@@ -55,7 +55,7 @@ Complete **TODOs 4-16** in `vertex_optimizer.py`:
 
 #### TODO 4: Vertex AI Optimizer Setup
 Implement Prompt Optimizer API integration:
-- **Client Configuration**: Set up Vertex AI Prompt Optimizer
+- **Client Configuration**: Set up the Vertex AI Gemini client
 - **Optimization Parameters**: Configure optimization settings
 - **Input Preparation**: Format prompts for optimization
 - **Error Handling**: Robust API interaction with fallbacks
@@ -103,16 +103,19 @@ class PromptAnalyzer:
 ```python
 class VertexPromptOptimizer:
     def optimize_prompt(self, prompt: str, optimization_type: str) -> Dict:
-        # TODO 4: Implement Vertex AI Optimizer
-        optimization_response = self.client.prompt_optimizer.optimize_prompt(
-            prompt=prompt,
-            optimization_config={
-                "num_steps": 3,
-                "target_model": "gemini-2.5-flash",
-                "optimization_mode": optimization_type
-            }
+        # TODO 4: Use Gemini (generate_content) as an LLM optimizer
+        meta_prompt = self._build_optimization_meta_prompt(
+            prompt, optimization_type, num_steps=3
         )
-        return self._process_optimization_results(optimization_response)
+        response = self.client.models.generate_content(
+            model="gemini-3.8-flash",
+            contents=meta_prompt,
+            config=GenerateContentConfig(
+                temperature=0.3,
+                response_mime_type="application/json",
+            ),
+        )
+        return self._process_optimization_results(response)
     
     def compare_optimization_results(self, original: str, optimized: str) -> Dict:
         # TODO 6: Implement results comparison
@@ -299,7 +302,7 @@ After completing this lesson successfully:
 ## 🆘 Getting Help
 
 ### Common Issues:
-- **"Optimizer API not found"** → Check Vertex AI project access and region
+- **"Model/API not found"** → Check Vertex AI project access and region
 - **"No optimization suggestions"** → Prompt may already be well-optimized
 - **"Quality scores inconsistent"** → Increase test runs for better statistical validity
 - **"Optimization makes prompt worse"** → Not all prompts benefit from optimization
@@ -308,9 +311,9 @@ After completing this lesson successfully:
 ```python
 # Test optimizer access
 try:
-    response = client.prompt_optimizer.optimize_prompt(
-        prompt="You are helpful", 
-        config={"num_steps": 1}
+    meta = "Rewrite this prompt and return JSON: You are helpful"
+    response = client.models.generate_content(
+        model="gemini-3.8-flash", contents=meta
     )
     print("✅ Optimizer accessible")
 except Exception as e:

@@ -26,7 +26,7 @@ from dataclasses import dataclass, asdict
 from enum import Enum
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from google import genai
-from google.genai.types import GenerateContentConfig
+from google.genai.types import GenerateContentConfig, ThinkingConfig
 
 # Import base classes from sequential chain
 from sequential_chain import (
@@ -105,7 +105,7 @@ class ConditionalChain(SequentialChain):
     adaptive prompt selection, and multi-path reasoning capabilities.
     """
     
-    def __init__(self, project_id: str, location: str = "us-central1"):
+    def __init__(self, project_id: str, location: str = "global"):
         """Initialize conditional chain with enhanced capabilities."""
         super().__init__(project_id, location)
         self.prompt_performance_history = {}
@@ -554,15 +554,15 @@ Please provide your {path.value} analysis:"""
     def _get_path_generation_config(self, path: ReasoningPath) -> GenerateContentConfig:
         """Get generation configuration optimized for reasoning path."""
         configs = {
-            ReasoningPath.ANALYTICAL: GenerateContentConfig(temperature=0.1, top_p=0.8, max_output_tokens=2000),
-            ReasoningPath.CREATIVE: GenerateContentConfig(temperature=0.7, top_p=0.95, max_output_tokens=2000),
-            ReasoningPath.CONSERVATIVE: GenerateContentConfig(temperature=0.2, top_p=0.85, max_output_tokens=1500),
-            ReasoningPath.AGGRESSIVE: GenerateContentConfig(temperature=0.5, top_p=0.9, max_output_tokens=1500),
-            ReasoningPath.DETAILED: GenerateContentConfig(temperature=0.3, top_p=0.9, max_output_tokens=2500),
-            ReasoningPath.SUMMARY: GenerateContentConfig(temperature=0.2, top_p=0.8, max_output_tokens=1000)
+            ReasoningPath.ANALYTICAL: GenerateContentConfig(temperature=0.1, top_p=0.8, max_output_tokens=2000, thinking_config=ThinkingConfig(thinking_level="low")),
+            ReasoningPath.CREATIVE: GenerateContentConfig(temperature=0.7, top_p=0.95, max_output_tokens=2000, thinking_config=ThinkingConfig(thinking_level="low")),
+            ReasoningPath.CONSERVATIVE: GenerateContentConfig(temperature=0.2, top_p=0.85, max_output_tokens=1500, thinking_config=ThinkingConfig(thinking_level="low")),
+            ReasoningPath.AGGRESSIVE: GenerateContentConfig(temperature=0.5, top_p=0.9, max_output_tokens=1500, thinking_config=ThinkingConfig(thinking_level="low")),
+            ReasoningPath.DETAILED: GenerateContentConfig(temperature=0.3, top_p=0.9, max_output_tokens=2500, thinking_config=ThinkingConfig(thinking_level="low")),
+            ReasoningPath.SUMMARY: GenerateContentConfig(temperature=0.2, top_p=0.8, max_output_tokens=1000, thinking_config=ThinkingConfig(thinking_level="low"))
         }
         
-        return configs.get(path, GenerateContentConfig(temperature=0.3, top_p=0.9, max_output_tokens=2000))
+        return configs.get(path, GenerateContentConfig(temperature=0.3, top_p=0.9, max_output_tokens=2000, thinking_config=ThinkingConfig(thinking_level="low")))
     
     def _assess_path_quality(self, content: str, path: ReasoningPath) -> float:
         """Assess quality specific to reasoning path type."""
@@ -736,6 +736,35 @@ Please provide your {path.value} analysis:"""
             max_retries=step.max_retries,
             quality_threshold=step.quality_threshold,
             context_requirements=step.context_requirements + ["Key insights", "Actionable conclusions"]
+        )
+
+    def _handle_chain_failure(self, step_results: List[StepResult], context: ChainContext, start_time: float) -> ChainResult:
+        """Handle chain failure scenarios."""
+        return ChainResult(
+            success=False,
+            final_output="Chain execution failed",
+            context=context,
+            overall_quality=0.0,
+            total_execution_time=time.time() - start_time,
+            total_token_usage=context.token_usage,
+            step_results=step_results,
+            error_summary="Chain failed during execution"
+        )
+
+    def _finalize_chain_result(self, step_results: List[StepResult], context: ChainContext, start_time: float) -> ChainResult:
+        """Finalize chain result with metrics."""
+        overall_quality = statistics.mean([result.quality_score for result in step_results])
+        total_execution_time = time.time() - start_time
+        final_output = self._synthesize_final_output(step_results, context)
+
+        return ChainResult(
+            success=True,
+            final_output=final_output,
+            context=context,
+            overall_quality=overall_quality,
+            total_execution_time=total_execution_time,
+            total_token_usage=context.token_usage,
+            step_results=step_results
         )
 
 
